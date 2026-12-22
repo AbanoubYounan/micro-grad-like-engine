@@ -12,11 +12,6 @@ class Value:
     def __repr__(self):
         return f"Value({self.data})"
 
-    def __eq__(self, other):
-        if isinstance(other, Value):
-            return self.data == other.data
-        return False
-
     def __add__(self, other):
         other = other if isinstance(other, Value) else Value(other)
         out = Value(self.data + other.data, parents=(self, other), op='+')
@@ -38,6 +33,8 @@ class Value:
         out._backward = _backward
         return out
 
+
+
     def tanh(self):
         out = Value((math.exp(self.data) - 1) / (math.exp(self.data) + 1), parents=(self,), op='tanh')
 
@@ -57,3 +54,23 @@ class Value:
         out._backward = _backward
         
         return out
+
+    def backward(self):
+        self.grad = 1.0
+
+        # Build the 
+        visited = set()
+        topo = []
+
+        def build_topo(node):
+            if node not in visited:
+                visited.add(node)
+                for parent in node.parents:
+                    build_topo(parent)
+                topo.append(node)
+
+        build_topo(self)
+
+        for node in reversed(topo):
+            node._backward()
+        
